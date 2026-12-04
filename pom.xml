@@ -43,6 +43,10 @@
         <tag>HEAD</tag>
     </scm>
 
+    <properties>
+        <jqassistant.version>2.10.0-SNAPSHOT</jqassistant.version>
+    </properties>
+
     <build>
         <plugins>
             <plugin>
