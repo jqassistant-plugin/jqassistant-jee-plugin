@@ -33,7 +33,7 @@ class XmlDescriptorScannerPluginIT extends AbstractPluginIT {
         scanner.getContext()
                 .push(TypeResolver.class, new ArtifactScopedTypeResolver(warDescriptor));
         store.commitTransaction();
-        File webXml = new File(getClassesDirectory(XmlDescriptorScannerPluginIT.class), "jee/WEB-INF/web.xml");
+        File webXml = new File(getClassesDirectory(), "jee/WEB-INF/web.xml");
 
         WebXmlDescriptor descriptor = scanner.scan(new LocalFileResource(webXml), "/WEB-INF/web.xml", NONE);
 
