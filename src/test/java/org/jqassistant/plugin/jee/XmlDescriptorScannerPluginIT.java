@@ -4,6 +4,7 @@ import java.io.File;
 
 import com.buschmais.jqassistant.core.scanner.api.Scanner;
 import com.buschmais.jqassistant.core.test.plugin.AbstractPluginIT;
+import com.buschmais.jqassistant.plugin.common.api.scanner.filesystem.LocalFileResource;
 import com.buschmais.jqassistant.plugin.java.api.scanner.ArtifactScopedTypeResolver;
 import com.buschmais.jqassistant.plugin.java.api.scanner.TypeResolver;
 
@@ -27,12 +28,16 @@ class XmlDescriptorScannerPluginIT extends AbstractPluginIT {
     @Test
     void webXml() {
         store.beginTransaction();
-        Scanner scanner = getScanner();
         WebApplicationArchiveDescriptor warDescriptor = store.create(WebApplicationArchiveDescriptor.class);
+        Scanner scanner = getScanner();
         scanner.getContext()
                 .push(TypeResolver.class, new ArtifactScopedTypeResolver(warDescriptor));
-        File webXml = new File(getClassesDirectory(XmlDescriptorScannerPluginIT.class), "jee/WEB-INF/web.xml");
-        WebXmlDescriptor descriptor = scanner.scan(webXml, "/WEB-INF/web.xml", NONE);
+        store.commitTransaction();
+        File webXml = new File(getClassesDirectory(), "jee/WEB-INF/web.xml");
+
+        WebXmlDescriptor descriptor = scanner.scan(new LocalFileResource(webXml), "/WEB-INF/web.xml", NONE);
+
+        store.beginTransaction();
         assertThat(descriptor.getVersion(), equalTo("3.0"));
         scanner.getContext()
                 .pop(TypeResolver.class);
@@ -44,10 +49,12 @@ class XmlDescriptorScannerPluginIT extends AbstractPluginIT {
      */
     @Test
     void applicationXml() {
-        File webXml = new File(getClassesDirectory(XmlDescriptorScannerPluginIT.class), "jee/META-INF/application.xml");
-        store.beginTransaction();
+        File webXml = new File(getClassesDirectory(), "jee/META-INF/application.xml");
         Scanner scanner = getScanner();
-        ApplicationXmlDescriptor descriptor = scanner.scan(webXml, "/META-INF/application.xml", NONE);
+
+        ApplicationXmlDescriptor descriptor = scanner.scan(new LocalFileResource(webXml), "/META-INF/application.xml", NONE);
+
+        store.beginTransaction();
         assertThat(descriptor.getVersion(), equalTo("6"));
         store.commitTransaction();
     }
